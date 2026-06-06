@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Marvin's Tracker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap');
+:root{
+  --bg:#0d0f12;--s1:#13161b;--s2:#1a1e25;--b1:#252a33;--b2:#2e3540;
+  --tx:#e8edf5;--mu:#6b7685;--di:#3d4550;
+  --g:#4ade80;--o:#fb923c;--r:#f87171;--bl:#60a5fa;--y:#fbbf24;--tl:#2dd4bf;
+  --mono:'JetBrains Mono',monospace;--head:'Syne',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--tx);font-family:var(--mono);min-height:100vh;padding:20px 14px 80px;font-size:13px;}
+/* HEADER */
+.eyebrow{font-size:9px;letter-spacing:.22em;color:var(--mu);text-transform:uppercase;margin-bottom:4px;}
+h1{font-family:var(--head);font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1;}
+.sub{font-size:10px;color:var(--mu);margin-top:4px;margin-bottom:22px;}
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:4px;margin-bottom:18px;}
+.tab{flex:1;padding:9px 2px;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--mu);cursor:pointer;border-radius:7px;border:none;background:transparent;text-transform:uppercase;transition:all .15s;user-select:none;}
+.tab.on{background:var(--s2);color:var(--tx);border:1px solid var(--b2);}
+/* PANELS */
+.panel{display:none;}.panel.on{display:block;}
+/* SUMMARY GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:13px 13px 11px;}
+.sc.hi{border-color:var(--g);}
+.sl{font-size:9px;letter-spacing:.14em;color:var(--mu);text-transform:uppercase;margin-bottom:5px;}
+.sv{font-family:var(--head);font-size:24px;font-weight:800;line-height:1;}
+.sv.g{color:var(--g);}.sv.o{color:var(--o);}.sv.bl{color:var(--bl);}.sv.tl{color:var(--tl);}
+.su{font-size:9px;color:var(--mu);margin-top:3px;}
+/* SECTION LABEL */
+.sec{font-size:9px;letter-spacing:.2em;color:var(--mu);text-transform:uppercase;margin:18px 0 10px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:1px;background:var(--b1);}
+/* TABLE */
+.tw{background:var(--s1);border:1px solid var(--b1);border-radius:10px;overflow-x:auto;margin-bottom:14px;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--s2);border-bottom:1px solid var(--b2);}
+th{padding:9px 7px;text-align:left;font-size:9px;letter-spacing:.1em;color:var(--mu);text-transform:uppercase;white-space:nowrap;}
+td{padding:9px 7px;border-bottom:1px solid var(--b1);vertical-align:middle;white-space:nowrap;font-size:11px;}
+tr:last-child td{border-bottom:none;}
+.cd{color:var(--mu);font-size:10px;}.chr{color:var(--o);font-weight:600;}
+.cst{color:var(--tl);font-weight:600;}.cca{color:var(--bl);}
+/* BADGES */
+.bz{display:inline-block;padding:2px 5px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase;}
+.bz1{background:rgba(107,118,133,.15);color:var(--mu);border:1px solid rgba(107,118,133,.3);}
+.bz2{background:rgba(74,222,128,.12);color:var(--g);border:1px solid rgba(74,222,128,.25);}
+.bz3{background:rgba(251,191,36,.12);color:var(--y);border:1px solid rgba(251,191,36,.25);}
+.bz4{background:rgba(248,113,113,.12);color:var(--r);border:1px solid rgba(248,113,113,.25);}
+.up{color:var(--g);}.dn{color:var(--r);}.eq{color:var(--mu);}
+/* ACTION BUTTONS */
+.ab{background:none;border:none;cursor:pointer;font-size:14px;padding:3px 5px;color:var(--di);transition:color .15s;}
+/* FORM */
+.fc{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:15px;margin-bottom:14px;}
+.fc h3{font-size:9px;letter-spacing:.14em;color:var(--mu);text-transform:uppercase;margin-bottom:12px;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.fg label{font-size:9px;letter-spacing:.12em;color:var(--mu);text-transform:uppercase;display:block;margin-bottom:4px;}
+.fg input,.fg select{width:100%;background:var(--bg);border:1px solid var(--b2);border-radius:7px;padding:10px 10px;color:var(--tx);font-family:var(--mono);font-size:12px;outline:none;-webkit-appearance:none;appearance:none;}
+.fg input:focus,.fg select:focus{border-color:var(--g);outline:none;}
+.fg select option{background:var(--s2);}
+.br{display:flex;gap:8px;}
+.btn{flex:1;padding:12px;border-radius:8px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;font-weight:700;border:none;transition:all .15s;}
+.btn-p{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3);color:var(--g);}
+.btn-c{background:rgba(107,118,133,.1);border:1px solid rgba(107,118,133,.25);color:var(--mu);}
+/* INSIGHT */
+.ins{background:var(--s1);border:1px solid var(--b1);border-left:3px solid var(--g);border-radius:8px;padding:13px;margin-bottom:11px;font-size:12px;line-height:1.65;}
+.ins.w{border-left-color:var(--y);}
+.it{font-size:9px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:5px;color:var(--g);}
+.ins.w .it{color:var(--y);}
+/* ZONE CARD */
+.zc{background:var(--s1);border:1px solid var(--b1);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.zr{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--b1);gap:10px;}
+.zr:last-child{border-bottom:none;}
+.zn{font-size:9px;font-weight:700;letter-spacing:.1em;min-width:56px;color:var(--mu);}
+.znm{font-size:12px;font-weight:600;flex:1;}
+.zv{font-size:12px;font-weight:700;text-align:right;}
+.zr.z2{background:rgba(74,222,128,.04);}.zr.z2 .znm{color:var(--g);}.zr.z2 .zv{color:var(--g);}
+.zr.z3 .znm{color:var(--y);}.zr.z3 .zv{color:var(--y);}
+.zr.z4 .znm{color:var(--r);}.zr.z4 .zv{color:var(--r);}
+/* WEEKLY */
+.wb{background:var(--s1);border:1px solid var(--b1);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.wh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--b1);}
+.wl{font-size:10px;font-weight:700;letter-spacing:.08em;}
+.ws{display:flex;gap:12px;font-size:10px;color:var(--mu);}
+.wv{color:var(--tx);}
+/* CHART */
+.cw{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:14px;margin-bottom:14px;overflow:hidden;}
+.ct{font-size:9px;letter-spacing:.15em;color:var(--mu);text-transform:uppercase;margin-bottom:12px;}
+canvas{display:block;width:100%!important;}
+/* DATA TAB */
+.dc{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:15px;margin-bottom:12px;}
+.dc h3{font-size:9px;letter-spacing:.14em;color:var(--mu);text-transform:uppercase;margin-bottom:10px;}
+.dc p{font-size:12px;color:var(--mu);line-height:1.6;margin-bottom:10px;}
+.btn-d{width:100%;padding:12px;border-radius:8px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;font-weight:700;margin-bottom:8px;border:none;}
+.btn-bl{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.3);color:var(--bl);}
+.btn-rd{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:var(--r);}
+textarea{width:100%;background:var(--bg);border:1px solid var(--b2);border-radius:7px;padding:10px;color:var(--tx);font-family:var(--mono);font-size:10px;height:110px;outline:none;resize:vertical;line-height:1.5;}
+/* MODAL */
+.mb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:flex-end;justify-content:center;padding:0;}
+.mb.on{display:flex;}
+.md{background:var(--s1);border:1px solid var(--b2);border-top-left-radius:16px;border-top-right-radius:16px;padding:20px 16px 32px;width:100%;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.md h3{font-family:var(--head);font-size:14px;font-weight:700;margin-bottom:14px;color:var(--tx);}
+.drag{width:36px;height:4px;background:var(--b2);border-radius:2px;margin:0 auto 16px;}
+.empty{text-align:center;padding:28px;color:var(--mu);font-size:11px;}
+.note{font-size:10px;color:var(--mu);padding:6px 8px;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.15);border-radius:6px;margin-top:8px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="eyebrow">Aerobic Base Block · Cebu City</div>
+<h1>Marvin's Tracker</h1>
+<div class="sub">HRmax 192 · RHR 56 · Zone 2: 138–151 bpm</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-tab="log">Log</button>
+  <button class="tab" data-tab="weekly">Weekly</button>
+  <button class="tab" data-tab="trends">Trends</button>
+  <button class="tab" data-tab="zones">Zones</button>
+  <button class="tab" data-tab="data">Data</button>
+</div>
+
+<!-- LOG -->
+<div class="panel on" id="panel-log">
+  <div class="g2" id="summary"></div>
+  <div class="sec">All Sessions</div>
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th>Date</th><th>Type</th><th>Time</th><th>Dist</th>
+        <th>HR</th><th>Pace</th><th>Stride</th><th>Cad</th><th>Tmp</th><th></th>
+      </tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+  </div>
+  <div class="sec">Log New Session</div>
+  <div class="fc">
+    <h3 id="ftitle">New Session</h3>
+    <div class="fg2">
+      <div class="fg"><label>Date</label><input type="date" id="f-date"></div>
+      <div class="fg"><label>Type</label>
+        <select id="f-type">
+          <option>Easy Run</option><option>LSD</option><option>Shakeout</option>
+          <option>Tempo Run</option><option>Recovery Run</option>
+          <option>Strength</option><option>Rest</option><option>Race</option>
+          <option value="__custom__">Custom…</option>
+        </select>
+      </div>
+      <div class="fg" id="custom-wrap" style="display:none;grid-column:1/-1">
+        <label>Custom Type</label><input type="text" id="f-custom" placeholder="e.g. Hill Run">
+      </div>
+      <div class="fg"><label>Total Time</label><input type="text" id="f-time" placeholder="56:23"></div>
+      <div class="fg"><label>Distance (km)</label><input type="number" id="f-dist" step="0.01" placeholder="5.26"></div>
+      <div class="fg"><label>Avg HR (bpm)</label><input type="number" id="f-hr" placeholder="152"></div>
+      <div class="fg"><label>Run Pace (/km)</label><input type="text" id="f-pace" placeholder="10:43"></div>
+      <div class="fg"><label>Stride (m)</label><input type="number" id="f-stride" step="0.01" placeholder="0.57"></div>
+      <div class="fg"><label>Cadence (spm)</label><input type="number" id="f-cad" placeholder="164"></div>
+      <div class="fg"><label>Temp (°C)</label><input type="number" id="f-temp" placeholder="33"></div>
+      <div class="fg"><label>Notes</label><input type="text" id="f-notes" placeholder="optional"></div>
+    </div>
+    <div class="br">
+      <button class="btn btn-c" id="btn-cancel" style="display:none">Cancel</button>
+      <button class="btn btn-p" id="btn-save">+ Save Session</button>
+    </div>
+    <div class="note" id="save-note" style="display:none"></div>
+  </div>
+</div>
+
+<!-- WEEKLY -->
+<div class="panel" id="panel-weekly">
+  <div class="sec">Weekly Summaries</div>
+  <div id="weekly-blocks"></div>
+</div>
+
+<!-- TRENDS -->
+<div class="panel" id="panel-trends">
+  <div class="ins">
+    <div class="it">⚡ Aerobic Efficiency Signal</div>
+    Watch <strong>Stride Length</strong> at constant HR. Same HR + longer stride = aerobic base developing. That pace improvement is the engine being built.
+  </div>
+  <div class="cw"><div class="ct">Avg HR Over Time (bpm)</div><canvas id="ch-hr" height="140"></canvas></div>
+  <div class="cw"><div class="ct">Run Pace Over Time · faster = higher (min/km)</div><canvas id="ch-pa" height="140"></canvas></div>
+  <div class="cw"><div class="ct">Stride Length Over Time (m)</div><canvas id="ch-st" height="140"></canvas></div>
+  <div class="cw"><div class="ct">Cadence Over Time (spm)</div><canvas id="ch-ca" height="140"></canvas></div>
+</div>
+
+<!-- ZONES -->
+<div class="panel" id="panel-zones">
+  <div class="ins">
+    <div class="it">📊 HRR Zones · RHR 56 · HRmax 192</div>
+    Recalibrate when Garmin detects Lactate Threshold or RHR shifts 5+ bpm sustained over 14 days.
+  </div>
+  <div class="zc">
+    <div class="zr z1"><span class="zn">ZONE 1</span><span class="znm">Recovery · Walk / warm up</span><span class="zv">&lt;138</span></div>
+    <div class="zr z2"><span class="zn">ZONE 2 ✓</span><span class="znm">Aerobic Base · Your target</span><span class="zv">138–151</span></div>
+    <div class="zr z3"><span class="zn">ZONE 3</span><span class="znm">Grey Zone · Minimize</span><span class="zv">151–163</span></div>
+    <div class="zr z4"><span class="zn">ZONE 4</span><span class="znm">Threshold · Avoid for now</span><span class="zv">163–176</span></div>
+  </div>
+  <div class="sec">Coaching Cues</div>
+  <div class="ins"><div class="it">🥁 Cadence · 160–165 spm</div>Lock to the click track. Slow down by shortening stride — not fewer steps. Ghost note footstrike: light, quick, under your body.</div>
+  <div class="ins w"><div class="it">⚠️ Vertical Oscillation · Target &lt;7.0 cm</div>Run <strong>low, not bouncy</strong>. Think "skim the ground" not "bounce smaller." Power goes forward, not upward.</div>
+  <div class="ins"><div class="it">💧 Heat Protocol · 32–36°C</div>Pre-run: 400–500ml 30–45 min before. LSD: carry 500ml, sip every 2km. Post: 500ml within 30 min. Start by 5:30–6:00am.</div>
+</div>
+
+<!-- DATA -->
+<div class="panel" id="panel-data">
+  <div class="dc">
+    <h3>💾 Save Your Data</h3>
+    <p>Tap Export to generate your session data as text. Copy it and paste into Notes or email it to yourself. Use Import to restore it next time.</p>
+    <button class="btn-d btn-bl" id="btn-export">Export → Copy to Clipboard</button>
+    <textarea id="export-box" placeholder="Tap Export above to generate your data..." readonly></textarea>
+  </div>
+  <div class="dc">
+    <h3>📥 Restore Data</h3>
+    <p>Paste previously exported data here, then tap Import.</p>
+    <textarea id="import-box" placeholder="Paste exported data here..."></textarea>
+    <button class="btn-d btn-bl" id="btn-import">Import & Restore Sessions</button>
+  </div>
+  <div class="dc">
+    <h3>⚠️ Reset All</h3>
+    <p>Clears all sessions. Export first!</p>
+    <button class="btn-d btn-rd" id="btn-reset">Reset All Data</button>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="mb" id="modal">
+  <div class="md">
+    <div class="drag"></div>
+    <h3>Edit Session</h3>
+    <div class="fg2">
+      <div class="fg"><label>Date</label><input type="date" id="e-date"></div>
+      <div class="fg"><label>Type</label>
+        <select id="e-type">
+          <option>Easy Run</option><option>LSD</option><option>Shakeout</option>
+          <option>Tempo Run</option><option>Recovery Run</option>
+          <option>Strength</option><option>Rest</option><option>Race</option>
+          <option value="__custom__">Custom…</option>
+        </select>
+      </div>
+      <div class="fg" id="e-custom-wrap" style="display:none;grid-column:1/-1">
+        <label>Custom Type</label><input type="text" id="e-custom" placeholder="e.g. Hill Run">
+      </div>
+      <div class="fg"><label>Total Time</label><input type="text" id="e-time"></div>
+      <div class="fg"><label>Distance (km)</label><input type="number" id="e-dist" step="0.01"></div>
+      <div class="fg"><label>Avg HR (bpm)</label><input type="number" id="e-hr"></div>
+      <div class="fg"><label>Run Pace (/km)</label><input type="text" id="e-pace"></div>
+      <div class="fg"><label>Stride (m)</label><input type="number" id="e-stride" step="0.01"></div>
+      <div class="fg"><label>Cadence (spm)</label><input type="number" id="e-cad"></div>
+      <div class="fg"><label>Temp (°C)</label><input type="number" id="e-temp"></div>
+      <div class="fg"><label>Notes</label><input type="text" id="e-notes"></div>
+    </div>
+    <div class="br">
+      <button class="btn btn-c" id="btn-modal-cancel">Cancel</button>
+      <button class="btn btn-p" id="btn-modal-save">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ── SEED ──────────────────────────────────────────────────────────────────────
+var SEED = [
+  {id:1,date:'2026-05-24',type:'Easy Run',time:'45:20',dist:5.14,hr:171,pace:'8:50',stride:0.76,cad:143,temp:32,notes:'First session baseline'},
+  {id:2,date:'2026-05-28',type:'Easy Run',time:'58:06',dist:5.80,hr:146,pace:'10:17',stride:0.68,cad:122,temp:32,notes:'Running buddy - talked whole time'},
+  {id:3,date:'2026-05-29',type:'Strength',time:'48:36',dist:null,hr:120,pace:null,stride:null,cad:null,temp:26,notes:'AC room - glutes calves core'},
+  {id:4,date:'2026-05-30',type:'Shakeout',time:'46:53',dist:3.37,hr:129,pace:'14:02',stride:0.56,cad:157,temp:32,notes:'165bpm metronome breakthrough'},
+  {id:5,date:'2026-05-31',type:'LSD',time:'1:28:44',dist:5.52,hr:135,pace:'15:47',stride:0.51,cad:134,temp:34,notes:'Checkpoint 1 - heat to 36C'},
+  {id:6,date:'2026-06-03',type:'Easy Run',time:'32:00',dist:3.22,hr:154,pace:'9:58',stride:0.62,cad:161,temp:33,notes:'Garmin Run Coach trial'},
+  {id:7,date:'2026-06-04',type:'Easy Run',time:'56:23',dist:5.26,hr:152,pace:'10:43',stride:0.57,cad:164,temp:33,notes:'Best cadence yet 164 avg'}
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+var sessions = JSON.parse(JSON.stringify(SEED));
+var nid = 8;
+var editId = null;
+
+// Try localStorage silently
+try {
+  var saved = localStorage.getItem('marvin_v3');
+  if (saved) { sessions = JSON.parse(saved); nid = Math.max.apply(null, sessions.map(function(s){return s.id;})) + 1; }
+} catch(e){}
+
+function persist() {
+  try { localStorage.setItem('marvin_v3', JSON.stringify(sessions)); } catch(e){}
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function fd(d) {
+  var dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-PH', {month:'short', day:'numeric'});
+}
+function wk(d) {
+  var dt = new Date(d + 'T00:00:00');
+  var day = dt.getDay(), diff = dt.getDate() - day + (day === 0 ? -6 : 1);
+  var m = new Date(dt); m.setDate(diff);
+  return m.toISOString().slice(0,10);
+}
+function hrBadge(hr) {
+  if (!hr) return '';
+  if (hr < 138) return '<span class="bz bz1">Z1</span>';
+  if (hr <= 151) return '<span class="bz bz2">Z2</span>';
+  if (hr <= 163) return '<span class="bz bz3">Z3</span>';
+  return '<span class="bz bz4">Z4+</span>';
+}
+function arr(c, p, hi) {
+  if (c == null || p == null) return '';
+  if (Math.abs(c - p) < 0.005) return '<span class="eq">→</span>';
+  return (hi ? c > p : c < p) ? '<span class="up">↑</span>' : '<span class="dn">↓</span>';
+}
+function gv(id) { return document.getElementById(id); }
+function setHTML(id, h) { var el = gv(id); if (el) el.innerHTML = h; }
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+gv('tabs').addEventListener('click', function(e) {
+  var btn = e.target.closest('.tab');
+  if (!btn) return;
+  var tab = btn.getAttribute('data-tab');
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); });
+  btn.classList.add('on');
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('on'); });
+  var panel = gv('panel-' + tab);
+  if (panel) panel.classList.add('on');
+  if (tab === 'trends') renderCharts();
+  if (tab === 'weekly') renderWeekly();
+  if (tab === 'data') gv('export-box').value = '';
+});
+
+// ── RENDER SUMMARY ────────────────────────────────────────────────────────────
+function renderSummary() {
+  var runs = sessions.filter(function(s){ return s.dist && s.hr; });
+  var km = runs.reduce(function(a,s){ return a + s.dist; }, 0).toFixed(1);
+  var cads = runs.filter(function(s){ return s.cad; });
+  var avgCad = cads.length ? Math.round(cads.reduce(function(a,s){ return a+s.cad; },0)/cads.length) : '—';
+  var strides = runs.filter(function(s){ return s.stride; }).map(function(s){ return s.stride; });
+  var best = strides.length ? Math.max.apply(null, strides).toFixed(2) : '—';
+  setHTML('summary',
+    '<div class="sc hi"><div class="sl">Total Distance</div><div class="sv g">'+km+'</div><div class="su">km logged</div></div>' +
+    '<div class="sc"><div class="sl">Sessions</div><div class="sv o">'+sessions.length+'</div><div class="su">all time</div></div>' +
+    '<div class="sc"><div class="sl">Avg Cadence</div><div class="sv bl">'+avgCad+'</div><div class="su">spm (run sessions)</div></div>' +
+    '<div class="sc"><div class="sl">Best Stride</div><div class="sv tl">'+best+'</div><div class="su">m session best</div></div>'
+  );
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────────────────────
+function renderTable() {
+  var sorted = sessions.slice().sort(function(a,b){ return b.date > a.date ? 1 : -1; });
+  var runSeq = sessions.filter(function(s){ return s.stride; }).sort(function(a,b){ return a.date > b.date ? 1 : -1; });
+  var prev = {};
+  runSeq.forEach(function(s, i){ prev[s.id] = runSeq[i-1] || null; });
+
+  if (!sorted.length) {
+    setHTML('tbl', '<tr><td colspan="10" class="empty">No sessions yet.</td></tr>');
+    return;
+  }
+  var rows = sorted.map(function(s) {
+    var p = prev[s.id];
+    return '<tr>' +
+      '<td class="cd">' + fd(s.date) + '</td>' +
+      '<td style="font-size:10px;color:var(--mu)">' + s.type + '</td>' +
+      '<td>' + (s.time||'—') + '</td>' +
+      '<td>' + (s.dist ? s.dist+'km' : '—') + '</td>' +
+      '<td class="chr">' + (s.hr ? s.hr+' '+hrBadge(s.hr) : '—') + '</td>' +
+      '<td>' + (s.pace||'—') + '</td>' +
+      '<td class="cst">' + (s.stride ? s.stride+'m '+(p?arr(s.stride,p.stride,true):'') : '—') + '</td>' +
+      '<td class="cca">' + (s.cad ? s.cad+(p?arr(s.cad,p.cad,true):'') : '—') + '</td>' +
+      '<td style="color:var(--mu)">' + (s.temp ? s.temp+'°' : '—') + '</td>' +
+      '<td style="white-space:nowrap">' +
+        '<button class="ab" data-edit="'+s.id+'" title="Edit">✏️</button>' +
+        '<button class="ab" data-del="'+s.id+'" title="Delete">✕</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  setHTML('tbl', rows);
+
+  // delegate edit/delete
+  gv('tbl').addEventListener('click', function(e) {
+    var editBtn = e.target.closest('[data-edit]');
+    var delBtn  = e.target.closest('[data-del]');
+    if (editBtn) openEdit(parseInt(editBtn.getAttribute('data-edit'), 10));
+    if (delBtn)  deleteSession(parseInt(delBtn.getAttribute('data-del'), 10));
+  });
+}
+
+// ── FORM: custom type toggle ──────────────────────────────────────────────────
+gv('f-type').addEventListener('change', function() {
+  gv('custom-wrap').style.display = this.value === '__custom__' ? '' : 'none';
+});
+gv('e-type').addEventListener('change', function() {
+  gv('e-custom-wrap').style.display = this.value === '__custom__' ? '' : 'none';
+});
+
+// ── SAVE SESSION ──────────────────────────────────────────────────────────────
+gv('btn-save').addEventListener('click', function() {
+  var date = gv('f-date').value;
+  if (!date) { showNote('Please enter a date.', true); return; }
+  var typeVal = gv('f-type').value;
+  if (typeVal === '__custom__') typeVal = gv('f-custom').value.trim() || 'Custom';
+  var s = {
+    id: nid++,
+    date: date,
+    type: typeVal,
+    time: gv('f-time').value.trim() || null,
+    dist: parseFloat(gv('f-dist').value) || null,
+    hr:   parseInt(gv('f-hr').value)   || null,
+    pace: gv('f-pace').value.trim()    || null,
+    stride: parseFloat(gv('f-stride').value) || null,
+    cad:  parseInt(gv('f-cad').value)  || null,
+    temp: parseFloat(gv('f-temp').value) || null,
+    notes: gv('f-notes').value.trim()  || null
+  };
+  sessions.push(s);
+  persist();
+  renderAll();
+  // clear
+  ['f-time','f-dist','f-hr','f-pace','f-stride','f-cad','f-temp','f-notes'].forEach(function(id){ gv(id).value=''; });
+  gv('f-type').value = 'Easy Run';
+  gv('custom-wrap').style.display = 'none';
+  gv('f-date').value = new Date().toISOString().slice(0,10);
+  showNote('✅ Session saved — ' + fd(s.date) + ' ' + s.type, false);
+});
+
+function showNote(msg, err) {
+  var n = gv('save-note');
+  n.textContent = msg;
+  n.style.display = '';
+  n.style.color = err ? 'var(--r)' : 'var(--g)';
+  setTimeout(function(){ n.style.display = 'none'; }, 3500);
+}
+
+// ── CANCEL ────────────────────────────────────────────────────────────────────
+gv('btn-cancel').addEventListener('click', function() {
+  editId = null;
+  gv('btn-cancel').style.display = 'none';
+  gv('ftitle').textContent = 'New Session';
+  gv('btn-save').textContent = '+ Save Session';
+  ['f-time','f-dist','f-hr','f-pace','f-stride','f-cad','f-temp','f-notes'].forEach(function(id){ gv(id).value=''; });
+  gv('f-type').value = 'Easy Run';
+});
+
+// ── DELETE ────────────────────────────────────────────────────────────────────
+function deleteSession(id) {
+  if (!confirm('Delete this session?')) return;
+  sessions = sessions.filter(function(s){ return s.id !== id; });
+  persist(); renderAll();
+}
+
+// ── EDIT ──────────────────────────────────────────────────────────────────────
+function openEdit(id) {
+  var s = sessions.find(function(x){ return x.id === id; });
+  if (!s) return;
+  editId = id;
+  var knownTypes = ['Easy Run','LSD','Shakeout','Tempo Run','Recovery Run','Strength','Rest','Race'];
+  var isKnown = knownTypes.indexOf(s.type) >= 0;
+  gv('e-date').value   = s.date;
+  gv('e-type').value   = isKnown ? s.type : '__custom__';
+  gv('e-custom').value = isKnown ? '' : s.type;
+  gv('e-custom-wrap').style.display = isKnown ? 'none' : '';
+  gv('e-time').value   = s.time   || '';
+  gv('e-dist').value   = s.dist   || '';
+  gv('e-hr').value     = s.hr     || '';
+  gv('e-pace').value   = s.pace   || '';
+  gv('e-stride').value = s.stride || '';
+  gv('e-cad').value    = s.cad    || '';
+  gv('e-temp').value   = s.temp   || '';
+  gv('e-notes').value  = s.notes  || '';
+  gv('modal').classList.add('on');
+}
+function closeModal() {
+  gv('modal').classList.remove('on');
+  editId = null;
+}
+gv('btn-modal-cancel').addEventListener('click', closeModal);
+gv('modal').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+gv('btn-modal-save').addEventListener('click', function() {
+  if (!editId) return;
+  var idx = sessions.findIndex(function(s){ return s.id === editId; });
+  if (idx < 0) return;
+  var typeVal = gv('e-type').value;
+  if (typeVal === '__custom__') typeVal = gv('e-custom').value.trim() || 'Custom';
+  sessions[idx] = {
+    id: editId,
+    date:   gv('e-date').value,
+    type:   typeVal,
+    time:   gv('e-time').value.trim()   || null,
+    dist:   parseFloat(gv('e-dist').value)   || null,
+    hr:     parseInt(gv('e-hr').value)       || null,
+    pace:   gv('e-pace').value.trim()        || null,
+    stride: parseFloat(gv('e-stride').value) || null,
+    cad:    parseInt(gv('e-cad').value)      || null,
+    temp:   parseFloat(gv('e-temp').value)   || null,
+    notes:  gv('e-notes').value.trim()       || null
+  };
+  persist(); closeModal(); renderAll();
+});
+
+// ── WEEKLY ────────────────────────────────────────────────────────────────────
+function renderWeekly() {
+  var byWk = {};
+  sessions.forEach(function(s){
+    var k = wk(s.date);
+    if (!byWk[k]) byWk[k] = [];
+    byWk[k].push(s);
+  });
+  var wks = Object.keys(byWk).sort(function(a,b){ return b > a ? 1 : -1; });
+  if (!wks.length) { setHTML('weekly-blocks','<div class="empty">No sessions yet.</div>'); return; }
+  var html = wks.map(function(k) {
+    var ss = byWk[k];
+    var runs = ss.filter(function(s){ return s.dist; });
+    var km = runs.reduce(function(a,s){ return a+s.dist; },0).toFixed(1);
+    var avgHr = runs.length ? Math.round(runs.reduce(function(a,s){ return a+(s.hr||0); },0)/runs.length) : '—';
+    var dt = new Date(k+'T00:00:00');
+    var lbl = 'Wk of ' + dt.toLocaleDateString('en-PH',{month:'short',day:'numeric'});
+    var rows = ss.slice().sort(function(a,b){ return a.date>b.date?1:-1; }).map(function(s){
+      return '<tr>' +
+        '<td class="cd" style="padding:8px 7px">'+fd(s.date)+'</td>' +
+        '<td style="padding:8px 7px;font-size:10px;color:var(--mu)">'+s.type+'</td>' +
+        '<td style="padding:8px 7px;font-size:11px;color:var(--mu)">'+(s.time||'—')+'</td>' +
+        '<td style="padding:8px 7px;font-size:11px">'+(s.dist?s.dist+'km':'—')+'</td>' +
+        '<td class="chr" style="padding:8px 7px;font-size:11px">'+(s.hr?s.hr+' bpm':'—')+'</td>' +
+        '<td class="cst" style="padding:8px 7px;font-size:11px">'+(s.stride?s.stride+'m':'—')+'</td>' +
+        '<td class="cca" style="padding:8px 7px;font-size:11px">'+(s.cad?s.cad+' spm':'—')+'</td>' +
+      '</tr>';
+    }).join('');
+    return '<div class="wb"><div class="wh"><span class="wl">'+lbl+'</span>' +
+      '<div class="ws"><span><span class="wv">'+km+'km</span></span><span>HR <span class="wv">'+avgHr+'</span></span><span><span class="wv">'+ss.length+'</span> sess</span></div></div>' +
+      '<table style="width:100%"><tbody>'+rows+'</tbody></table></div>';
+  }).join('');
+  setHTML('weekly-blocks', html);
+}
+
+// ── CHARTS ────────────────────────────────────────────────────────────────────
+function renderCharts() {
+  var runs = sessions.filter(function(s){ return s.dist && s.hr; })
+    .sort(function(a,b){ return a.date > b.date ? 1 : -1; });
+  if (!runs.length) return;
+  var labels = runs.map(function(s){ return fd(s.date); });
+
+  function draw(cid, data, color, lo, hi) {
+    var canvas = gv(cid); if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.parentElement.clientWidth - 28;
+    var H = 140;
+    canvas.width  = W * dpr; canvas.height = H * dpr;
+    canvas.style.width  = W + 'px'; canvas.style.height = H + 'px';
+    ctx.scale(dpr, dpr); ctx.clearRect(0,0,W,H);
+    var pd = {t:8,r:10,b:28,l:38};
+    var cw = W-pd.l-pd.r, ch = H-pd.t-pd.b;
+    var vals = data.filter(function(v){ return v != null; });
+    var mn = lo !== undefined ? lo : Math.min.apply(null,vals)*0.95;
+    var mx = hi !== undefined ? hi : Math.max.apply(null,vals)*1.05;
+    var xp = function(i){ return pd.l + (data.length<2?cw/2:i/(data.length-1)*cw); };
+    var yp = function(v){ return pd.t + ch - ((v-mn)/(mx-mn))*ch; };
+    // grid
+    for (var i=0;i<=4;i++) {
+      var y = pd.t+(ch/4)*i;
+      ctx.strokeStyle='#1a1e25'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(pd.l,y); ctx.lineTo(W-pd.r,y); ctx.stroke();
+      var val = mx - ((mx-mn)/4)*i;
+      ctx.fillStyle='#6b7685'; ctx.font='9px monospace'; ctx.textAlign='right';
+      ctx.fillText(Math.round(val*100)/100, pd.l-4, y+4);
+    }
+    // area
+    ctx.beginPath(); ctx.moveTo(xp(0), H-pd.b);
+    data.forEach(function(v,i){ if(v!=null) ctx.lineTo(xp(i),yp(v)); });
+    ctx.lineTo(xp(data.length-1), H-pd.b); ctx.closePath();
+    var g = ctx.createLinearGradient(0,pd.t,0,H-pd.b);
+    g.addColorStop(0,color+'28'); g.addColorStop(1,color+'00');
+    ctx.fillStyle=g; ctx.fill();
+    // line
+    ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineJoin='round';
+    data.forEach(function(v,i){
+      if(v==null) return;
+      (i===0||data[i-1]==null) ? ctx.moveTo(xp(i),yp(v)) : ctx.lineTo(xp(i),yp(v));
+    }); ctx.stroke();
+    // dots
+    data.forEach(function(v,i){
+      if(v==null) return;
+      ctx.beginPath(); ctx.arc(xp(i),yp(v),3,0,Math.PI*2);
+      ctx.fillStyle=color; ctx.fill();
+    });
+    // x labels
+    ctx.fillStyle='#6b7685'; ctx.font='9px monospace'; ctx.textAlign='center';
+    var step = Math.ceil(data.length/5);
+    data.forEach(function(_,i){
+      if(i%step===0||i===data.length-1) ctx.fillText(labels[i],xp(i),H-6);
+    });
+  }
+
+  // pace: convert "10:43" → seconds, invert axis so faster pace plots higher
+  function paceToSec(p) {
+    if (!p) return null;
+    var parts = p.split(':');
+    return parseInt(parts[0],10)*60 + (parseInt(parts[1],10)||0);
+  }
+  function secToStr(s) {
+    return Math.floor(s/60) + ':' + ('0'+Math.round(s%60)).slice(-2);
+  }
+
+  // draw inverted pace chart (lower sec = faster = plotted higher)
+  function drawPace(cid, data, color) {
+    var canvas = gv(cid); if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.parentElement.clientWidth - 28;
+    var H = 140;
+    canvas.width  = W * dpr; canvas.height = H * dpr;
+    canvas.style.width  = W + 'px'; canvas.style.height = H + 'px';
+    ctx.scale(dpr, dpr); ctx.clearRect(0,0,W,H);
+    var pd = {t:8,r:10,b:28,l:42};
+    var cw = W-pd.l-pd.r, ch = H-pd.t-pd.b;
+    var vals = data.filter(function(v){ return v != null; });
+    if (!vals.length) return;
+    // invert: mn (fastest) at top, mx (slowest) at bottom
+    var mn = Math.min.apply(null,vals) * 0.95;
+    var mx = Math.max.apply(null,vals) * 1.05;
+    var xp = function(i){ return pd.l + (data.length<2?cw/2:i/(data.length-1)*cw); };
+    // invert y: faster (smaller sec) → top
+    var yp = function(v){ return pd.t + ((v-mn)/(mx-mn))*ch; };
+    // grid
+    for (var i=0;i<=4;i++) {
+      var y = pd.t+(ch/4)*i;
+      ctx.strokeStyle='#1a1e25'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(pd.l,y); ctx.lineTo(W-pd.r,y); ctx.stroke();
+      // label: top = fastest, bottom = slowest
+      var val = mn + ((mx-mn)/4)*i;
+      ctx.fillStyle='#6b7685'; ctx.font='9px monospace'; ctx.textAlign='right';
+      ctx.fillText(secToStr(val), pd.l-4, y+4);
+    }
+    // area (fill downward from line to bottom since faster=top)
+    ctx.beginPath(); ctx.moveTo(xp(0), H-pd.b);
+    data.forEach(function(v,i){ if(v!=null) ctx.lineTo(xp(i),yp(v)); });
+    ctx.lineTo(xp(data.length-1), H-pd.b); ctx.closePath();
+    var g = ctx.createLinearGradient(0,pd.t,0,H-pd.b);
+    g.addColorStop(0,color+'00'); g.addColorStop(1,color+'28');
+    ctx.fillStyle=g; ctx.fill();
+    // line
+    ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineJoin='round';
+    data.forEach(function(v,i){
+      if(v==null) return;
+      (i===0||data[i-1]==null) ? ctx.moveTo(xp(i),yp(v)) : ctx.lineTo(xp(i),yp(v));
+    }); ctx.stroke();
+    // dots
+    data.forEach(function(v,i){
+      if(v==null) return;
+      ctx.beginPath(); ctx.arc(xp(i),yp(v),3,0,Math.PI*2);
+      ctx.fillStyle=color; ctx.fill();
+    });
+    // x labels
+    ctx.fillStyle='#6b7685'; ctx.font='9px monospace'; ctx.textAlign='center';
+    var step = Math.ceil(data.length/5);
+    data.forEach(function(_,i){
+      if(i%step===0||i===data.length-1) ctx.fillText(labels[i],xp(i),H-6);
+    });
+  }
+
+  draw('ch-hr', runs.map(function(s){return s.hr;}),     '#fb923c', 100, 185);
+  drawPace('ch-pa', runs.map(function(s){return paceToSec(s.pace);}), '#a78bfa');
+  draw('ch-st', runs.map(function(s){return s.stride;}), '#2dd4bf', 0.4, 0.9);
+  draw('ch-ca', runs.map(function(s){return s.cad;}),    '#60a5fa', 100, 180);
+}
+
+// ── DATA TAB ──────────────────────────────────────────────────────────────────
+gv('btn-export').addEventListener('click', function() {
+  var txt = JSON.stringify(sessions, null, 2);
+  gv('export-box').value = txt;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function(){
+      alert('Copied! Paste into Notes or email to yourself to save.');
+    }).catch(function(){ alert('Copy the text from the box manually.'); });
+  } else {
+    try {
+      gv('export-box').select();
+      document.execCommand('copy');
+      alert('Copied! Paste into Notes to save.');
+    } catch(e) { alert('Please manually select and copy the text in the box.'); }
+  }
+});
+
+gv('btn-import').addEventListener('click', function() {
+  var raw = gv('import-box').value.trim();
+  if (!raw) { alert('Paste your exported data first.'); return; }
+  try {
+    var parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error();
+    sessions = parsed;
+    nid = Math.max.apply(null, sessions.map(function(s){return s.id;})) + 1;
+    persist(); renderAll();
+    gv('import-box').value = '';
+    alert('Restored ' + sessions.length + ' sessions!');
+  } catch(e) { alert('Invalid data. Make sure you pasted the full exported text.'); }
+});
+
+gv('btn-reset').addEventListener('click', function() {
+  if (!confirm('Delete ALL sessions? Export first!\n\nAre you sure?')) return;
+  sessions = []; nid = 1; persist(); renderAll();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function renderAll() { renderSummary(); renderTable(); }
+gv('f-date').value = new Date().toISOString().slice(0,10);
+renderAll();
+
+})();
+</script>
+</body>
+</html>
